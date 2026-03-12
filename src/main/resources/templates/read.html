@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" href="/favicon.ico" type="image/x-icon">
+    <link rel="apple-touch-icon" href="/favicon-180.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MobileCoder Mail - Read</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f5f5f5; color: #1a1a1a; }
+        .header { background: #fff; border-bottom: 3px solid #e63222; padding: 0.8rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+        .header img { height: 36px; }
+        .header-right { display: flex; align-items: center; gap: 1rem; }
+        .header-right a { color: #666; text-decoration: none; font-size: 0.9rem; }
+        .header-right a:hover { color: #e63222; }
+        .container { max-width: 900px; margin: 1.5rem auto; padding: 0 1rem; }
+        .actions { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+        .btn { display: inline-block; padding: 0.5rem 1rem; background: #e63222; color: #fff; text-decoration: none; border-radius: 6px; font-size: 0.85rem; font-weight: 600; border: none; cursor: pointer; }
+        .btn:hover { background: #c42a1c; }
+        .btn-outline { background: #fff; color: #333; border: 1px solid #ddd; }
+        .btn-outline:hover { background: #f5f5f5; }
+        .btn-danger { background: #fff; color: #dc2626; border: 1px solid #fca5a5; }
+        .btn-danger:hover { background: #fef2f2; }
+        .email-card { background: #fff; border-radius: 10px; box-shadow: 0 1px 8px rgba(0,0,0,0.06); overflow: hidden; }
+        .email-header { padding: 1.2rem 1.5rem; border-bottom: 1px solid #f0f0f0; }
+        .email-header h2 { font-size: 1.3rem; margin-bottom: 0.8rem; }
+        .meta { display: flex; flex-wrap: wrap; gap: 0.3rem 1.5rem; font-size: 0.85rem; color: #666; }
+        .meta strong { color: #333; }
+        .email-body { padding: 1.5rem; line-height: 1.7; font-size: 0.95rem; white-space: pre-wrap; word-wrap: break-word; }
+        .email-body-html { padding: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <a href="/"><img src="/logo.jpg" alt="MobileCoder"></a>
+        <div class="header-right">
+            <span style="color:#999; font-size:0.85rem;" th:text="${emailAddress}"></span>
+            <a href="/mail/logout">Sign out</a>
+        </div>
+    </div>
+    <div class="container">
+        <div class="actions">
+            <a href="/mail/inbox" class="btn btn-outline">&larr; Back</a>
+            <a th:href="@{/mail/reply/{n}(n=${msg.messageNumber})}" class="btn">Reply</a>
+            <form th:action="@{/mail/delete/{n}(n=${msg.messageNumber})}" method="post" style="display:inline"
+                  onsubmit="return confirm('Delete this email?')">
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+        <div class="email-card">
+            <div class="email-header">
+                <h2 th:text="${msg.subject}"></h2>
+                <div class="meta">
+                    <div><strong>From:</strong> <span th:text="${msg.from}"></span></div>
+                    <div><strong>To:</strong> <span th:text="${msg.to}"></span></div>
+                    <div th:if="${msg.date != null}"><strong>Date:</strong> <span th:text="${#dates.format(msg.date, 'dd MMM yyyy HH:mm')}"></span></div>
+                </div>
+            </div>
+            <div th:if="${msg.contentType != null and msg.contentType.contains('html')}" class="email-body-html" th:utext="${msg.body}"></div>
+            <div th:unless="${msg.contentType != null and msg.contentType.contains('html')}" class="email-body" th:text="${msg.body}"></div>
+        </div>
+    </div>
+</body>
+</html>
